@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Jarvis, a personal dashboard shaped like a galaxy, by Caedmon Julian." />
+  <title>Jarvis</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/hud.css" />
+</head>
+<body>
+  <canvas id="galaxy" aria-hidden="true"></canvas>
+  <div class="vignette"></div>
+  <div id="stars"></div>
+  <svg id="tethers" aria-hidden="true"></svg>
+
+  <header class="topbar">
+    <h1>Jarvis</h1>
+    <div class="when"><span id="clock-date"></span><b id="clock-time"></b></div>
+    <div class="bar">
+      <button id="btn-list" class="glass" aria-expanded="false">Stars</button>
+      <button id="btn-ask" class="glass" aria-expanded="false" title="Press / to open">Type <kbd>/</kbd></button>
+    </div>
+  </header>
+
+  <nav class="glass hidden" id="index" aria-label="Stars"></nav>
+  <form class="glass hidden" id="cmd" autocomplete="off">
+    <input id="cmd-in" spellcheck="false" placeholder="Open a star or ask Jarvis" aria-label="Open a star or ask Jarvis" />
+    <ul id="cmd-list"></ul>
+  </form>
+
+  <div id="windows"></div>
+  <footer>© 2026 Caedmon Julian. All rights reserved. <a href="https://github.com/NinjaCad/jarvis" target="_blank" rel="noopener">GitHub</a></footer>
+  <div id="toast" class="toast glass hidden" role="status"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
