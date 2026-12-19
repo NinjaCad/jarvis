@@ -13,7 +13,6 @@ import { spawn } from "node:child_process";
 import { systemRouter } from "./system.js";
 import { filesRouter } from "./files.js";
 import { shellRouter } from "./shell.js";
-import { claudeRouter } from "./claude.js";
 import { linksRouter } from "./links.js";
 import { brainRouter } from "./brain.js";
 import { loadIntegrations } from "./integrations/index.js";
@@ -57,7 +56,6 @@ app.use("/api", (req, res, next) => {
 app.use("/api/system", systemRouter());
 app.use("/api/files", filesRouter(config));
 app.use("/api/shell", shellRouter(config));
-app.use("/api/claude", claudeRouter(config));
 app.use("/api/links", linksRouter());
 app.use("/api/brain", brainRouter(config));
 

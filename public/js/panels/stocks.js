@@ -10,11 +10,11 @@ const path = (pts, W, H, pad = 2) => {
 };
 
 export default {
-  mount(el, info, { api, esc, frame, meta, toast, onShow, isOpen }) {
-    const { body, tools } = frame(el, "", `${RANGES.map(([k, l]) => `<button data-r="${k}">${l}</button>`).join("")}<button class="re">↻</button>`);
+  mount(el, info, { api, esc, frame, meta, toast, onShow, isOpen, onRefresh }) {
+    const { body, tools } = frame(el, "", `${RANGES.map(([k, l]) => `<button data-r="${k}">${l}</button>`).join("")}<button class="re">↻ Refresh</button>`);
     body.innerHTML = `<div class="st-main" id="st-main"></div><div class="st-list" id="st-list"></div>
       <form class="inline" id="st-add"><input placeholder="add a ticker, e.g. TSLA" maxlength="12" aria-label="Add a ticker" /><button>Add</button></form>
-      <div class="foot">Stocks: Yahoo Finance, refreshed every minute while open, may be delayed. Biggest five: Nasdaq. Bitcoin: Coinbase, last 24 hours.</div>`;
+      <div class="foot">Stocks: Yahoo Finance, may be delayed. Biggest five: Nasdaq. Bitcoin: Coinbase, last 24 hours.</div>`;
     const main = body.querySelector("#st-main"), list = body.querySelector("#st-list");
     let sel = "^GSPC", range = "1d", extra = [], quotes = [], req = 0;
     const save = () => api("/api/brain/store/watchlist", { method: "PUT", body: { value: extra } }).catch((e) => toast(e.message));
@@ -56,7 +56,7 @@ export default {
       try {
         const d = await api(`/api/int/stocks/quotes?extra=${encodeURIComponent(extra.join(","))}`);
         quotes = d.quotes;
-        if (d.webOnly) { if (sel === "^GSPC") sel = "BTC-USD"; body.querySelector(".foot").textContent = "Stock prices need the Jarvis app on your Mac. Bitcoin: Coinbase, live."; body.querySelector("#st-add").classList.add("hidden"); }
+        if (d.webOnly) { if (sel === "^GSPC") sel = "BTC-USD"; body.querySelector(".foot").textContent = "Stock prices need the Jarvis app on your Mac. Bitcoin: Coinbase."; body.querySelector("#st-add").classList.add("hidden"); }
         draw();
         if (d.topError) toast(d.topError);
       } catch (e) { list.innerHTML = `<div class="int-empty amber">${esc(e.message)}</div>`; }
@@ -72,9 +72,9 @@ export default {
       if (!quotes.some((q) => q.symbol === s)) { extra.push(s); save(); }
       sel = s; load();
     };
-    onShow("stocks", chart);
+    let seen = false;
+    onShow("stocks", () => { if (!seen) chart(); seen = true; });
+    onRefresh(load);
     api("/api/brain/store/watchlist").then((d) => (extra = Array.isArray(d.value) ? d.value : [])).catch(() => {}).finally(load);
-    let n = 0; // every minute while you're looking, every 5 minutes otherwise
-    setInterval(() => { if (!document.hidden && (isOpen("stocks") || ++n % 5 === 0)) load(); }, 60e3);
   },
 };

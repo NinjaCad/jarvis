@@ -1,7 +1,7 @@
 // Reminders star: your Apple Reminders. First open triggers the macOS permission question.
 import { when } from "./canvas.js";
 export default {
-  mount(el, { api, esc, frame, meta, toast, bus, onShow }) {
+  mount(el, { api, esc, frame, meta, toast, bus, onShow, onRefresh }) {
     const { body, tools } = frame(el, "", `<button class="re">↻ Refresh</button>`);
     body.innerHTML = `<form class="inline" id="rm-add"><input id="rm-t" placeholder="new reminder" aria-label="New reminder" /><input id="rm-d" type="datetime-local" aria-label="Due" /><button>Add</button></form><div id="rm-list"></div>`;
     const list = body.querySelector("#rm-list");
@@ -30,7 +30,9 @@ export default {
       try { await api("/api/int/reminders/add", { method: "POST", body: { title: t.value.trim(), due: d.value ? new Date(d.value).toISOString() : null } }); t.value = d.value = ""; load(); } catch (er) { toast(er.message); }
     };
     tools.querySelector(".re").onclick = load;
-    onShow("reminders", load);
+    let seen = false; // not read until you first open this star
+    onShow("reminders", () => { if (!seen) load(); seen = true; });
+    onRefresh(() => seen && load());
     meta("reminders", "open to load");
   },
 };

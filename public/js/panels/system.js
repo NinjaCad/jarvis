@@ -19,35 +19,24 @@ const dur = (s) => {
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
   return `${d ? d + "d " : ""}${h}h ${m}m`;
 };
-function spark(svg, data, max) {
-  // Stretch whatever history we have across the full width.
-  const n = Math.max(data.length, 2);
-  const m = Math.max(max ?? Math.max(...data, 1), 1);
-  const pts = data.map((v, i) => `${(i / (n - 1)) * 100},${30 - (v / m) * 27}`).join(" ");
-  svg.querySelector("polyline").setAttribute("points", pts);
-  svg.querySelector("polygon").setAttribute("points", data.length > 1 ? `0,30 ${pts} 100,30` : "");
-}
-const push = (arr, v) => { arr.push(v); if (arr.length > 40) arr.shift(); };
-
 export default {
-  mount(el, { api, bus, frame, bytes, esc, meta, toast }) {
-    const { body } = frame(el, "System", `<span id="sys-os"></span>`);
+  mount(el, { api, bus, frame, bytes, esc, meta, toast, onRefresh }) {
+    const { body, tools } = frame(el, "", `<span id="sys-os"></span><button class="re">↻ Refresh</button>`);
     body.innerHTML = `
       <div class="gauges">${gauge("CPU", "g-cpu")}${gauge("MEMORY", "g-mem")}${gauge("DISK", "g-disk")}</div>
       <div class="sys-grid">
         <div><div class="section-lbl">CPU cores</div>
           <div class="cores" id="sys-cores"></div>
-          <svg class="spark" id="sp-cpu" viewBox="0 0 100 30" preserveAspectRatio="none"><polygon/><polyline/></svg></div>
+        </div>
         <div><div class="section-lbl">Network</div>
           <div class="io-row"><span>▼ <b id="net-down">--</b></span><span>▲ <b id="net-up">--</b></span></div>
-          <svg class="spark" id="sp-net" viewBox="0 0 100 30" preserveAspectRatio="none"><polygon/><polyline/></svg></div>
+        </div>
       </div>
       <div class="io-row muted" id="disk-io"></div>
       <div class="section-lbl">Top processes</div>
       <table class="procs"><thead><tr><th>Process</th><th>CPU</th><th>Mem</th></tr></thead><tbody id="sys-procs"></tbody></table>
       <dl class="kv" id="sys-kv"></dl>`;
     let offline = false;
-    const hist = { cpu: [], net: [] };
     const rate = (b) => (b == null ? "--" : `${bytes(b)}/s`);
 
     const refresh = async () => {
@@ -64,13 +53,9 @@ export default {
         document.getElementById("sys-cores").innerHTML = s.perCore
           .map((p, i) => `<div class="core-bar" title="Core ${i + 1}: ${p}%"><i style="height:${Math.max(p, 2)}%" class="${p > 80 ? "hot" : ""}"></i></div>`)
           .join("");
-        push(hist.cpu, s.cpu);
-        spark(document.getElementById("sp-cpu"), hist.cpu, 100);
 
         document.getElementById("net-down").textContent = rate(s.net.down);
         document.getElementById("net-up").textContent = rate(s.net.up);
-        push(hist.net, s.net.down + s.net.up);
-        spark(document.getElementById("sp-net"), hist.net);
         document.getElementById("disk-io").innerHTML =
           s.disk?.read != null ? `<span>Disk read <b>${rate(s.disk.read)}</b></span><span>write <b>${rate(s.disk.write)}</b></span>` : "";
 
@@ -97,7 +82,10 @@ export default {
         if (!offline) { offline = true; toast("Jarvis stopped. Open it again from the Dock."); }
       }
     };
-    refresh();
-    setInterval(refresh, 2000);
+    // Two readings a moment apart, so speeds and load describe right now.
+    const now = async () => { await api("/api/system").catch(() => {}); await new Promise((r) => setTimeout(r, 900)); await refresh(); };
+    tools.querySelector(".re").onclick = now;
+    onRefresh(now);
+    now();
   },
 };

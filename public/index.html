@@ -21,6 +21,7 @@
     <h1>Jarvis</h1>
     <div class="when"><span id="clock-date"></span><b id="clock-time"></b></div>
     <div class="bar">
+      <button id="btn-refresh" class="glass" title="Get the latest for every star">↻ Refresh</button>
       <button id="btn-list" class="glass" aria-expanded="false">Stars</button>
       <button id="btn-ask" class="glass" aria-expanded="false" title="Press / to open">Type <kbd>/</kbd></button>
     </div>
@@ -28,7 +29,7 @@
 
   <nav class="glass hidden" id="index" aria-label="Stars"></nav>
   <form class="glass hidden" id="cmd" autocomplete="off">
-    <input id="cmd-in" spellcheck="false" placeholder="Open a star or ask Jarvis" aria-label="Open a star or ask Jarvis" />
+    <input id="cmd-in" spellcheck="false" placeholder="Open a star" aria-label="Open a star" />
     <ul id="cmd-list"></ul>
   </form>
 

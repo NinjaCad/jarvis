@@ -1,8 +1,8 @@
 // Weather star: current conditions, next 24 hours, 7 days (Open-Meteo).
 const CODE = (c) => (c === 0 ? ["Clear", "☀"] : c <= 2 ? ["Partly cloudy", "⛅"] : c === 3 ? ["Cloudy", "☁"] : c <= 48 ? ["Fog", "≋"] : c <= 57 ? ["Drizzle", "☂"] : c <= 67 ? ["Rain", "☂"] : c <= 77 ? ["Snow", "❄"] : c <= 82 ? ["Showers", "☂"] : c <= 86 ? ["Snow showers", "❄"] : ["Thunderstorms", "⚡"]);
 export default {
-  mount(el, { api, esc, frame, meta, toast, bus }) {
-    const { body, tools } = frame(el, "", `<button id="wx-change">Change city</button><button class="re">↻</button>`);
+  mount(el, { api, esc, frame, meta, toast, bus, onRefresh }) {
+    const { body, tools } = frame(el, "", `<button id="wx-change">Change city</button><button class="re">↻ Refresh</button>`);
     let place = null;
     function pick() {
       body.innerHTML = `<form class="inline" id="wx-f"><input placeholder="your city" aria-label="Your city" /><button>Search</button></form><div id="wx-r"></div>`;
@@ -35,6 +35,6 @@ export default {
     tools.querySelector(".re").onclick = load;
     meta("weather", "set city");
     api("/api/brain/store/weather").then((d) => (place = d.value)).catch(() => {}).finally(load);
-    setInterval(() => place && load(), 15 * 60e3);
+    onRefresh(() => place && load());
   },
 };

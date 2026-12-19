@@ -40,7 +40,7 @@ export default {
       const box = document.createElement("div");
       box.className = "preview";
       box.innerHTML = `<div class="bar"><span class="name">${esc(it.name)}</span>
-        <button data-a="ask">Ask JARVIS</button><button data-a="open">Open</button><button data-a="reveal">Finder</button><button data-a="close">✕</button></div>
+        <button data-a="open">Open</button><button data-a="reveal">Finder</button><button data-a="close">✕</button></div>
         <pre>Loading...</pre>`;
       el.appendChild(box);
       const pre = box.querySelector("pre");
@@ -54,7 +54,6 @@ export default {
         const a = e.target.dataset.a;
         if (a === "close") box.remove();
         if (a === "open" || a === "reveal") openFile(it, a === "reveal");
-        if (a === "ask") bus.emit("draft", `Take a look at ${it.path} and `);
       };
     }
 

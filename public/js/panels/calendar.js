@@ -1,6 +1,6 @@
 // Calendar star: month view with Google Calendar events and Canvas due dates.
 export default {
-  mount(el, { api, bus, esc, frame, meta, links, info }) {
+  mount(el, { api, bus, esc, frame, meta, links, info, onRefresh }) {
     const url = links.find((l) => /calendar/i.test(l.label))?.url || "https://calendar.google.com/calendar/u/0/r";
     const { body, tools } = frame(el, "", `<button data-m="-1" aria-label="Previous month">‹</button><button data-m="0">Today</button><button data-m="1" aria-label="Next month">›</button><button class="re" title="Check again">↻</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Google Calendar</a>`);
     const now = new Date();
@@ -47,6 +47,6 @@ export default {
     meta("calendar", now.toLocaleDateString([], { month: "short", day: "numeric" }));
     draw();
     load();
-    setInterval(load, 10 * 60e3);
+    onRefresh(() => load(true));
   },
 };

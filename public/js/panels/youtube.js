@@ -14,7 +14,7 @@ const ago = (iso) => {
 };
 
 export default {
-  mount(slots, info, { api, esc, frame, meta, subtitle }) {
+  mount(slots, info, { api, esc, frame, meta, subtitle, onRefresh }) {
     const pane = (c) => {
       if (c.error) return `<div class="int-empty amber">${esc(c.error)}</div>`;
       const [latest, ...rest] = c.videos;
@@ -54,7 +54,7 @@ export default {
         ui.forEach((f, i) => {
           const c = d.channels[i];
           if (!c) return (f.body.innerHTML = `<div class="muted">No channel set for this star.</div>`);
-          f.body.innerHTML = pane(c) + `<div class="foot">${d.hasKey ? `Live from the YouTube API · ${new Date(d.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Updates every 10 minutes. Add a free YOUTUBE_API_KEY to .env for live numbers, likes and comments."}</div>`;
+          f.body.innerHTML = pane(c) + `<div class="foot">${d.hasKey ? `From the YouTube API at ${new Date(d.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Press Refresh for the latest. A free YOUTUBE_API_KEY in .env adds exact, up-to-the-minute numbers."}</div>`;
           if (c.title) subtitle("yt" + i, c.title);
           meta("yt" + i, c.error ? "offline" : `${num(c.subscribers)} subs`, !!c.error);
         });
@@ -63,6 +63,6 @@ export default {
       }
     }
     load();
-    setInterval(load, 2 * 60 * 1000);
+    onRefresh(() => load(true));
   },
 };

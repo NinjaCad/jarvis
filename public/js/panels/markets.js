@@ -4,8 +4,8 @@ const usd = (n, sign) => `${n < 0 ? "-" : sign ? "+" : ""}$${Math.abs(n).toLocal
 const vol = (n) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
 
 export default {
-  mount(el, info, { api, esc, frame, meta, bus, onShow, isOpen }) {
-    const { body, tools } = frame(el, "", `<button data-t="live" class="active">Live markets</button><button data-t="book">Paper book</button><button data-t="test">Backtest</button><button class="re">↻</button>`);
+  mount(el, info, { api, esc, frame, meta, bus, onRefresh }) {
+    const { body, tools } = frame(el, "", `<button data-t="live" class="active">Markets</button><button data-t="book">Paper book</button><button data-t="test">Backtest</button><button class="re">↻ Refresh</button>`);
     let tab = "live", d = null;
     const views = {
       book() {
@@ -26,29 +26,22 @@ export default {
           <div class="foot">Dot = average, bar = 95% confidence range, centre line = break even. From backtest_results.txt.</div>`;
       },
     };
-    let last = {}, timer = null, feed = null;
+    let last = {}, feed = null;
     function drawLive() {
       if (!feed) { body.innerHTML = `<div class="muted">Contacting Polymarket and Kalshi…</div>`; return; }
       const row = (e) => { const was = last[e.id], c = was == null || Math.abs(was - e.p) < 0.0005 ? "" : e.p > was ? "up" : "down"; return `<div class="row ${c && "moved"}"><a href="${esc(e.url)}" target="_blank" rel="noopener" title="${esc(e.title)}">${esc(e.title)}<span class="sub">${esc(e.label)} · ${e.unit === "$" ? vol(e.volume) : vol(e.volume).replace("$", "") + " contracts"} traded today</span></a><b class="pct ${c}">${c === "up" ? "▲ " : c === "down" ? "▼ " : ""}${(e.p * 100).toFixed(e.p < 0.1 || e.p > 0.9 ? 1 : 0)}%</b></div>`; };
       const side = (n, f) => `<div><div class="section-lbl">${n}</div>${f.error ? `<div class="int-empty">${esc(f.error)}</div>` : f.data.map(row).join("")}</div>`;
       const top = body.scrollTop;
-      body.innerHTML = `<div class="live-line"><i></i>Live · updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</div><div class="two">${side("Polymarket", feed.polymarket)}${side("Kalshi", feed.kalshi)}</div>`;
+      body.innerHTML = `<div class="live-line">Prices from ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}. Arrows show the change since your last refresh.</div><div class="two">${side("Polymarket", feed.polymarket)}${side("Kalshi", feed.kalshi)}</div>`;
       body.scrollTop = top;
     }
-    // Fresh prices every 15 seconds, only while this tab is on screen.
-    async function poll() {
-      clearTimeout(timer);
-      if (tab !== "live" || !isOpen("markets")) return;
-      if (!document.hidden) {
-        try {
-          const next = await api("/api/int/markets/live");
-          if (feed) for (const f of [feed.polymarket, feed.kalshi]) (f.data || []).forEach((e) => (last[e.id] = e.p));
-          feed = next;
-          if (tab === "live") drawLive();
-        } catch (e) { if (!feed) body.innerHTML = `<div class="int-empty amber">${esc(e.message)}</div>`; }
-      }
-      clearTimeout(timer);
-      timer = setTimeout(poll, 15e3);
+    async function prices() {
+      try {
+        const next = await api("/api/int/markets/live");
+        if (feed) for (const f of [feed.polymarket, feed.kalshi]) (f.data || []).forEach((e) => (last[e.id] = e.p));
+        feed = next;
+        if (tab === "live") drawLive();
+      } catch (e) { if (!feed && tab === "live") body.innerHTML = `<div class="int-empty amber">${esc(e.message)}</div>`; }
     }
     async function draw() {
       tools.querySelectorAll("[data-t]").forEach((b) => b.classList.toggle("active", b.dataset.t === tab));
@@ -65,10 +58,10 @@ export default {
         await draw();
       } catch (e) { body.innerHTML = `<div class="int-empty amber">${esc(e.message)}</div>`; }
     }
-    tools.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { tab = b.dataset.t; draw(); poll(); }));
-    tools.querySelector(".re").onclick = () => { load(); poll(); };
-    let first = true;
-    onShow("markets", () => { if (!first) load(); first = false; poll(); });
-    load();
+    const both = () => Promise.all([load(), prices()]);
+    tools.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { tab = b.dataset.t; draw(); }));
+    tools.querySelector(".re").onclick = both;
+    onRefresh(both);
+    both();
   },
 };

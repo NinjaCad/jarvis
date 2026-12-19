@@ -15,7 +15,7 @@ export function when(iso) {
 }
 
 export default {
-  mount(slots, info, { api, bus, esc, frame, meta }) {
+  mount(slots, info, { api, bus, esc, frame, meta, onRefresh }) {
     const site = info.baseUrl ? `<a class="btn" href="${esc(info.baseUrl)}" target="_blank" rel="noopener">Open Canvas</a>` : "";
     const a = frame(slots.todo, "", `${site}<button class="re" title="Check Canvas again">↻ Refresh</button>`);
     const b = frame(slots.grades, "", `${site}<button class="re" title="Check Canvas again">↻ Refresh</button>`);
@@ -36,7 +36,7 @@ CANVAS_TOKEN=paste-token-here</pre><p>3. Quit and reopen Jarvis.</p></div>`;
           <span class="sub">${esc(t.course || "")}${t.points != null ? ` · ${t.points} PTS` : ""}</span></a><span class="r ${t.missing ? "amber" : w.cls}">${t.missing ? "MISSING" : w.text}</span></div>`;
       };
       a.body.innerHTML = `<div class="kpis"><div><b class="${missing ? "amber" : ""}">${missing}</b>missing</div><div><b>${week}</b>due in 7 days</div></div>` + (next.length
-        ? `<div class="section-lbl">Next up</div><div class="headline" title="${esc(top.title)}">${esc(top.title)}</div>${next.map(row).join("")}<button class="wide" id="cv-plan">Plan my week with Jarvis</button>`
+        ? `<div class="section-lbl">Next up</div><div class="headline" title="${esc(top.title)}">${esc(top.title)}</div>${next.map(row).join("")}`
         : `<div class="int-empty">Nothing outstanding.</div>`);
       b.body.innerHTML = d.courses.map((c) => {
         const pct = typeof c.score === "number" ? c.score : null;
@@ -44,11 +44,6 @@ CANVAS_TOKEN=paste-token-here</pre><p>3. Quit and reopen Jarvis.</p></div>`;
           <span class="grade">${pct == null ? "--" : pct.toFixed(1) + "%"}${c.grade ? " · " + esc(c.grade) : ""}</span></div>
           <div class="bar"><i class="${pct != null && pct < 80 ? "low" : ""}" style="width:${Math.min(100, pct ?? 0)}%"></i></div></div>`;
       }).join("") || `<div class="int-empty muted">No active courses.</div>`;
-      a.body.querySelector("#cv-plan")?.addEventListener("click", () => {
-        const lines = next.map((t) => `- ${t.title} (${t.course}) due ${t.due || "n/a"}${t.points != null ? `, ${t.points} pts` : ""}${t.missing ? ", MISSING" : ""}`).join("\n");
-        const g = d.courses.map((c) => `- ${c.name}: ${c.score ?? "n/a"}%`).join("\n");
-        bus.emit("ask", `Here's my Canvas status. Today is ${new Date().toDateString()}.\n\nOutstanding work:\n${lines || "(none)"}\n\nGrades:\n${g}\n\nMake me a short, realistic plan for what to work on next and in what order, with rough time estimates.`);
-      });
       meta("canvas", missing ? `${missing} missing` : `${week} due`, missing > 0);
       const scored = d.courses.filter((c) => typeof c.score === "number");
       meta("grades", scored.length ? `${(scored.reduce((t, c) => t + c.score, 0) / scored.length).toFixed(0)}% avg` : "--");
@@ -61,6 +56,7 @@ CANVAS_TOKEN=paste-token-here</pre><p>3. Quit and reopen Jarvis.</p></div>`;
     };
     // Canvas is checked when Jarvis opens and when you press Refresh (no timer).
     a.tools.querySelector(".re").onclick = b.tools.querySelector(".re").onclick = load;
+    onRefresh(load);
     load();
   },
 };

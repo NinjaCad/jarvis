@@ -15,7 +15,7 @@ export default {
       if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return res.status(400).json({ error: "Pick a place first" });
       try {
         const c = cache.get(k);
-        if (c && Date.now() - c.at < 10 * 60e3) return res.json(c.d);
+        if (c && Date.now() - c.at < 60e3) return res.json(c.d);
         const d = await weather(lat, lon, us);
         cache.set(k, { at: Date.now(), d });
         res.json(d);

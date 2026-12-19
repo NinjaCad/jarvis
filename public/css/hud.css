@@ -66,6 +66,8 @@ body.dragging #galaxy { cursor: grabbing; } body.dragging { user-select: none; }
 @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
 footer { position: fixed; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; color: var(--muted); pointer-events: none; z-index: 5; text-shadow: 0 1px 6px #000; } footer a { color: #fff; pointer-events: auto; margin-left: 4px; }
 
+#cmd-list li.none { color: var(--muted); cursor: default; background: none; } #btn-refresh:disabled { opacity: 0.6; cursor: default; }
+
 /* ---- pop-ups ---- */
 .win { position: fixed; border-radius: 26px; display: flex; flex-direction: column; min-width: 280px; min-height: 200px; max-width: 100vw; resize: both; overflow: hidden; animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @keyframes pop { from { transform: scale(0.06); opacity: 0; } }
@@ -144,9 +146,9 @@ svg polyline { fill: none; stroke: var(--c); stroke-width: 1.6; vector-effect: n
 .transcript { position: absolute; inset: 0; background: #4a4e57; z-index: 6; display: flex; flex-direction: column; } .chat { display: flex; flex-direction: column; gap: 10px; } .msg { padding: 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.1); overflow-wrap: anywhere; } .msg.user { background: rgba(92, 176, 255, 0.3); } .msg.sys { background: none; color: var(--muted); font-size: 12px; } .msg.err { color: var(--red); } .msg .who { font-size: 11.5px; color: var(--muted); } .tool-call { font-size: 12px; color: var(--purple); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* live prediction markets */
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; } .live-line { color: var(--muted); font-size: 12px; margin-bottom: 10px; } .live-line i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 7px; animation: blink 2s infinite; } @keyframes blink { 50% { opacity: 0.35; } } .pct { font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; } .moved { animation: flash 1.4s ease-out; } @keyframes flash { from { background: rgba(255, 255, 255, 0.18); } }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 26px; } .live-line { color: var(--muted); font-size: 12px; margin-bottom: 10px; } .live-line i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 7px; animation: blink 2s infinite; } @keyframes blink { 50% { opacity: 0.35; } } .pct { font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; } .moved { animation: flash 1.4s ease-out; } @keyframes flash { from { background: rgba(255, 255, 255, 0.18); } }
 
 .toast { position: fixed; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 9001; border-radius: 99px; padding: 12px 20px; max-width: calc(100vw - 32px); }
-@media (max-width: 700px) { .when span { display: none; } .panel-body.vault, .clock, .two { grid-template-columns: 1fr; } .vault aside { max-height: 130px; } .topbar { gap: 12px; left: 14px; right: 14px; } #index { right: 14px; } .st-list button { grid-template-columns: 70px 1fr 80px 70px; } .st-list small { display: none; } }
+@media (max-width: 700px) { .when span { display: none; } .panel-body.vault, .clock, .two { grid-template-columns: minmax(0, 1fr); } .vault aside { max-height: 130px; } .topbar { gap: 12px; left: 14px; right: 14px; } #index { right: 14px; } .st-list button { grid-template-columns: 70px 1fr 80px 70px; } .st-list small { display: none; } }
 @media (prefers-reduced-motion: reduce) { .win, .spin, #tethers path, #index, .moved, .live-line i { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { .glass { background: #4a4e57; backdrop-filter: none; -webkit-backdrop-filter: none; } }

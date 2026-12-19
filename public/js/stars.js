@@ -3,7 +3,7 @@
 export const C = { teal: "#5ee6c8", orange: "#ff8f45", purple: "#a88bfa", pink: "#f46fa6", yellow: "#f4c64a", blue: "#5cb0ff", green: "#67dd8c", white: "#dfe7ea" };
 
 export const STARS = [
-  { id: "jarvis", name: "Jarvis", sub: "assistant", color: C.teal, x: 0, z: 0, w: 620, h: 640, core: true },
+  { id: "jarvis", name: "Jarvis", sub: "refresh + system load", color: C.teal, x: 0, z: 0, w: 440, h: 400, core: true },
   { id: "canvas", name: "Canvas", sub: "what's due", color: C.orange, x: -5.3, z: -3.0, w: 430, h: 480 },
   { id: "grades", name: "Grades", sub: "current scores", color: C.orange, x: -7.4, z: -0.6, w: 430, h: 400 },
   { id: "calendar", name: "Calendar", sub: "month + due dates", color: C.yellow, x: -3.1, z: -5.6, w: 460, h: 600 },
@@ -17,7 +17,7 @@ export const STARS = [
   { id: "yt1", name: "Youtube #2", sub: "", color: C.pink, x: 5.9, z: -3.9, w: 450, h: 440, yt: 1 },
   { id: "portfolio", name: "Portfolio", sub: "caedmonjulian.com", color: C.white, x: 7.5, z: -1.2, w: 900, h: 600 },
   { id: "stocks", name: "Stocks", sub: "s&p 500 + watchlist", color: C.green, x: 7.0, z: 1.9, w: 620, h: 560 },
-  { id: "markets", name: "Predictions", sub: "polymarket + kalshi, live", color: C.green, x: 3.9, z: 1.2, w: 800, h: 620 },
+  { id: "markets", name: "Predictions", sub: "polymarket + kalshi", color: C.green, x: 3.9, z: 1.2, w: 800, h: 620 },
   { id: "system", name: "System", sub: "this mac", color: C.blue, x: 4.7, z: 4.5, w: 460, h: 600 },
   { id: "battery", name: "Battery", sub: "power", color: C.green, x: 7.3, z: 4.9, w: 460, h: 560 },
   { id: "claude", name: "Claude Stats", sub: "token usage", color: C.blue, x: 1.3, z: 3.2, w: 460, h: 420 },

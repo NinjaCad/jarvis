@@ -5,7 +5,7 @@ const dayName = () => { const d = new Date(); return `${d.getFullYear()}-${Strin
 
 export default {
   mount(el, { api, esc, frame, meta, toast, bus, onShow, isOpen }) {
-    const { body, tools } = frame(el, "", `<button id="v-graph">Graph</button><button id="v-day">Today's note</button><button id="v-new">New note</button><button id="v-finder">Finder</button><button id="v-ask" title="Opens Jarvis with a question started. Uses tokens only when you press Send.">Ask Jarvis</button>`);
+    const { body, tools } = frame(el, "", `<button id="v-graph">Graph</button><button id="v-day">Today's note</button><button id="v-new">New note</button><button id="v-finder">Finder</button>`);
     body.classList.add("vault");
     body.innerHTML = `<aside><input id="v-find" placeholder="find a note" aria-label="Find a note" /><ul class="file-list" id="v-list"></ul></aside>
       <div class="v-main"><canvas id="v-canvas"></canvas><div id="v-note" class="hidden"><div class="v-head"><b id="v-title"></b><span id="v-state"></span><button id="v-mode">Edit</button></div><textarea id="v-text" spellcheck="true" aria-label="Note text"></textarea><div id="v-read"></div><div id="v-back"></div></div>
@@ -67,7 +67,6 @@ export default {
     $("#v-day").onclick = () => open(dayName());
     $("#v-new").onclick = () => { let n = "Untitled", i = 2; while (find(n)) n = `Untitled ${i++}`; const name = $("#v-find").value.trim() || n; $("#v-find").value = ""; open(name); };
     $("#v-finder").onclick = () => api("/api/files/open", { method: "POST", body: { path: vault } }).catch((e) => toast(e.message));
-    $("#v-ask").onclick = () => bus.emit("draft", `Look in my notes vault at ${vault} (read CLAUDE.md there first)${cur ? `, starting with the note "${cur}"` : ""}, and `);
     $("#v-find").oninput = list;
     el.addEventListener("click", (e) => { const n = e.target.closest("[data-n]")?.dataset.n; if (n) open(n); });
     $("#v-cap").onsubmit = async (e) => {

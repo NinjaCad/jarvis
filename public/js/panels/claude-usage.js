@@ -14,11 +14,11 @@ const hm = (ms) => {
 const dayLbl = (iso) => new Date(iso + "T12:00").toLocaleDateString([], { weekday: "narrow" });
 
 export default {
-  mount(slot, info, { api, esc, meta }) {
+  mount(slot, info, { api, esc, meta, onRefresh }) {
     const el = document.createElement("div");
     const inPane = slot.classList.contains("ws-pane");
     el.className = inPane ? "p-usage in-pane" : "panel p-usage";
-    el.innerHTML = `<div class="panel-head"><span class="title" title="Claude Code on this Mac, including JARVIS chats. Cost is an API-price estimate; your plan is not billed this.">Claude usage</span><span class="tools"><a class="u-refresh" style="cursor:pointer">REFRESH</a></span></div><div class="panel-body"></div>`;
+    el.innerHTML = `<div class="panel-head"><span class="title" title="Claude Code on this Mac. Cost is an API-price estimate; your plan is not billed this.">Claude usage</span><span class="tools"><a class="u-refresh" style="cursor:pointer">REFRESH</a></span></div><div class="panel-body"></div>`;
     slot.appendChild(el);
     const body = el.querySelector(".panel-body");
 
@@ -71,6 +71,6 @@ export default {
     };
     el.querySelector(".u-refresh").onclick = () => load(true);
     load();
-    setInterval(load, 60e3);
+    onRefresh(() => load(true));
   },
 };

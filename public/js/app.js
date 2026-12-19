@@ -97,17 +97,6 @@ export function toast(msg) {
 }
 
 // Reactor readout. num/unit/sub optional; null keeps current.
-export function setCore(state, sub = null, num = null, unit = null) {
-  document.getElementById("r-state").textContent = state;
-  if (document.body.dataset.state !== state) {
-    document.body.dataset.state = state;
-    window.dispatchEvent(new CustomEvent("jarvis:state", { detail: state }));
-  }
-  if (sub != null) document.getElementById("r-sub").textContent = sub;
-  if (num != null) document.getElementById("r-num").textContent = num;
-  if (unit != null) document.getElementById("r-unit").textContent = unit;
-}
-
 export function setText(id, html) {
   const el = document.getElementById(id);
   if (el) el.innerHTML = html;
@@ -170,9 +159,20 @@ async function boot() {
   }, true);
   addEventListener("pointerup", (e) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) wins.dismiss(); down = null; }, true);
 
-  const jarvis = wins.body("jarvis");
+  const refreshers = [], btn = $("btn-refresh");
+  const refreshAll = async () => {
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = "Refreshing…";
+    await Promise.allSettled(refreshers.map((f) => f()));
+    btn.disabled = false; btn.textContent = "↻ Refresh";
+    bus.emit("refreshed");
+  };
+  btn.onclick = refreshAll;
   const opener = (id) => () => open(id);
-  const ctx = { api, stream, bus, frame, esc, bytes, toast, setCore, setText, wireTabs, meta, subtitle, onShow: wins.onShow, isOpen: wins.isOpen, links: [] };
+  const ctx = { api, stream, bus, frame, esc, bytes, toast, setText, wireTabs, meta, subtitle, onShow: wins.onShow, isOpen: wins.isOpen, links: [],
+    // Nothing updates on a timer. Each star registers how to reload itself, and
+    // the Refresh buttons are the only thing that calls it.
+    onRefresh: (fn) => refreshers.push(fn), refreshAll };
   STARS.filter((s) => s.sim).forEach((s) => mountLarp(wins.body(s.id), s, wins));
 
   // One broken panel should never take the rest down with it.
@@ -202,13 +202,12 @@ async function boot() {
   }
   if (!TOKEN) { toast("Open Jarvis from the Dock to unlock it."); return; }
 
-  jarvis.innerHTML = assistantHtml;
   const [ints, links] = await Promise.all([api("/api/integrations").catch((e) => (toast(e.message), [])), api("/api/links").catch(() => [])]);
   const info = (id) => ints.find((i) => i.id === id) || { configured: false };
   ctx.links = links;
   await Promise.all([
     mount("battery", "battery", [b("battery"), ctx]),
-    mount("assistant", "jarvis", [jarvis, { ...ctx, open: opener("jarvis") }]),
+    mount("core", "jarvis", [b("jarvis"), ctx]),
     mount("terminal", "terminal", [b("terminal"), { ...ctx, open: opener("terminal") }]),
     mount("calendar", "calendar", [b("calendar"), { ...ctx, info: info("calendar") }]),
   ]);
@@ -220,18 +219,7 @@ async function boot() {
   mount("claude-usage", "claude", [b("claude"), info("claude-usage"), ctx]);
   for (const f of ["reminders", "vault"]) mount(f, f, [b(f), ctx]);
   wins.onShow("terminal", () => $("t-input")?.focus());
-  wins.onShow("jarvis", () => $("ai-input")?.focus());
 }
-
-// Assistant pop-up: ring, reply, message box, and the LOG drawer.
-const assistantHtml = `<div class="center">
-  <div class="reactor" id="reactor"><canvas id="wave" width="520" height="520"></canvas>
-    <svg class="rings" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" class="r-thin"/><g class="spin s60"><circle cx="200" cy="200" r="182" class="r-ticks"/></g><g class="spin s40 rev"><circle cx="200" cy="200" r="168" class="r-seg"/></g><g class="spin s25"><path d="M200 22 A178 178 0 0 1 368 140" class="r-arc"/><path d="M200 378 A178 178 0 0 1 40 280" class="r-arc"/></g></svg>
-    <div class="r-label"><div id="r-state">STANDING BY</div><div class="r-num"><span id="r-num">--</span><small id="r-unit">%</small></div><div id="r-sub">SYSTEM LOAD</div></div></div>
-  <div class="subtitle" id="subtitle"></div><div class="tool-line" id="tool-line"></div>
-  <div class="console"><button id="ai-mic" title="Talk">Mic</button><textarea id="ai-input" rows="1" placeholder="message Jarvis" aria-label="Message Jarvis"></textarea><button id="ai-send">SEND</button></div>
-  <div class="console sub"><button id="ai-log" title="Show the full conversation">Log</button><button id="ai-voice" title="Speak replies aloud">Voice</button><button id="ai-new" title="Start a new conversation">New chat</button></div>
-</div><aside class="transcript hidden" id="transcript"><div class="panel-head"><span class="title">Transcript</span><span class="tools"><button id="log-close">Close</button></span></div><div class="panel-body"><div class="chat" id="chat"></div></div></aside>`;
 
 // Tabs inside a panel: buttons with data-ws switch the matching .ws-pane.
 export function wireTabs(panel) {
@@ -242,19 +230,17 @@ export function wireTabs(panel) {
   }));
 }
 
-// The typing prompt: a star's name opens it. Anything else is handed to Jarvis
-// as a draft, and only uses tokens once you press Send there.
+// The typing prompt: type a star's name to open it.
 function wireCommand(open, close) {
   const input = $("cmd-in"), list = $("cmd-list");
   let hits = [], at = 0;
   const draw = () => {
     const q = input.value.trim().toLowerCase();
     hits = STARS.filter((s) => q && `${s.name} ${s.sub} ${s.id}`.toLowerCase().includes(q)).slice(0, 6).map((s) => ({ s }));
-    if (q && LOCAL && (q.includes(" ") || !hits.length)) hits.push({ ask: input.value.trim() });
     at = Math.min(at, Math.max(0, hits.length - 1));
-    list.innerHTML = hits.map((h, i) => `<li data-i="${i}" class="${i === at ? "on" : ""}" style="--c:${h.s?.color || "#fff"}"><i></i>${h.s ? `${esc(h.s.name)} <small>${esc(h.s.sub)}</small>` : `Ask Jarvis: ${esc(h.ask)}`}</li>`).join("");
+    list.innerHTML = hits.map((h, i) => `<li data-i="${i}" class="${i === at ? "on" : ""}" style="--c:${h.s?.color || "#fff"}"><i></i>${esc(h.s.name)} <small>${esc(h.s.sub)}</small></li>`).join("") || (q ? `<li class="none">No star by that name</li>` : "");
   };
-  const go = (h) => { if (!h) return; input.value = ""; at = 0; draw(); close(); if (h.s) open(h.s.id); else bus.emit("draft", h.ask); };
+  const go = (h) => { if (!h) return; input.value = ""; at = 0; draw(); close(); open(h.s.id); };
   input.oninput = () => { at = 0; draw(); };
   input.onkeydown = (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); at = (at + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % Math.max(1, hits.length); draw(); }

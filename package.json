@@ -1,7 +1,7 @@
 {
   "name": "jarvis-hub",
   "version": "0.1.0",
-  "description": "A local HUD-style personal hub: files, system, terminal, Claude, and pluggable integrations (Canvas LMS).",
+  "description": "A local HUD-style personal hub: files, system, terminal, and pluggable integrations (Canvas LMS).",
   "type": "module",
   "private": true,
   "main": "server/index.js",
@@ -13,7 +13,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
     "dotenv": "^16.4.5",
     "express": "^4.21.0",
     "node-ical": "^0.27.7",

@@ -2,14 +2,14 @@
 
 A personal second brain for your Mac. The main screen is a spiral galaxy; every named star opens a pop-up. Drag to turn it, scroll to zoom, double-click empty space to reset, press `/` to open a star by name. Click empty space or press Esc to close a pop-up; **Pin** keeps it open.
 
-- **Jarvis**: chat with Claude (Claude Code or the API). The only star that uses tokens, and only when you send something.
+- **Jarvis**: this Mac's load and a button that refreshes everything.
 - **Canvas, Grades, Calendar, Reminders**: school and planning. Calendar combines any number of iCal feeds; Reminders uses Apple Reminders.
 - **Flashcards, Portfolio**: my websites.
 - **Google Drive**: files from Google Drive for Mac, one button per account.
 - **Vault**: Markdown notes with `[[links]]` and a graph. The folder opens in Obsidian as it is.
 - **Youtube #1 and #2**: one star per channel.
 - **Stocks**: S&P 500, the five biggest companies, Bitcoin, and tickers you add.
-- **Predictions**: live Polymarket and Kalshi prices (every 15 seconds while open), plus a paper-trading book. It cannot place orders.
+- **Predictions**: current Polymarket and Kalshi prices, plus a paper-trading book. It cannot place orders.
 - **System, Battery, Claude stats, Workspace (files), Terminal, Clock, Weather**
 - **Pulsar, Dark Matter, Synapse, Quantum Flux, Wormhole**: decorative, marked SIM.
 
@@ -17,9 +17,11 @@ A personal second brain for your Mac. The main screen is a spiral galaxy; every 
 
 `public/` also runs as a plain web page on GitHub Pages (the root `index.html` forwards to it). There it has no access to your Mac, so only public things work: the galaxy, clock, weather, Polymarket, Bitcoin, flashcards and portfolio. Canvas, calendars, reminders, files, notes, Claude, stocks and Kalshi need the Mac app. No private data or keys are in this repository.
 
+**Nothing updates by itself and nothing uses AI tokens.** Stars load once when Jarvis opens, then only when you press Refresh (top right for everything, or inside a star). Claude Stats only reads log files already on the Mac.
+
 Stars and their positions live in `public/js/stars.js`.
 
-Your data stays on your machine, apart from the questions each star has to ask its own service (Canvas, YouTube, Yahoo, Nasdaq, Coinbase, Polymarket, Kalshi, Open-Meteo, your calendars, Claude). The server only listens on `127.0.0.1` and every request needs a random access token created at launch, so other websites and other computers can't reach it.
+Your data stays on your machine, apart from the questions each star has to ask its own service (Canvas, YouTube, Yahoo, Nasdaq, Coinbase, Polymarket, Kalshi, Open-Meteo, your calendars). The server only listens on `127.0.0.1` and every request needs a random access token created at launch, so other websites and other computers can't reach it.
 
 ---
 
@@ -27,9 +29,6 @@ Your data stays on your machine, apart from the questions each star has to ask i
 
 - macOS (also works on Linux; Windows mostly works but the launcher is Mac-only)
 - **Node.js 20 or newer**: check with `node -v`. Install from https://nodejs.org (LTS) or `brew install node`.
-- One of:
-  - **Claude Code** (recommended): `npm install -g @anthropic-ai/claude-code`, then run `claude` once in Terminal and log in.
-  - **Anthropic API access**: run `ant auth login` (browser sign-in, no key to copy), or put an `ANTHROPIC_API_KEY` from https://console.anthropic.com in `.env`. API usage is billed to that Console account.
 
 ## 2. Setup
 
@@ -53,23 +52,11 @@ Stop Jarvis with Ctrl+C in the terminal window.
 | `PORT` | Port for the dashboard (default 7777) |
 | `OPEN_BROWSER` | Auto-open the browser on start (`true`/`false`) |
 | `JARVIS_HOME_DIR` | Folder the file explorer starts in (default: your home folder) |
-| `CLAUDE_MODE` | `auto` (Claude Code if installed, else API), `cli`, or `api` |
-| `CLAUDE_PERMISSION_MODE` | What Claude Code may do without asking: `default`, `acceptEdits` (default here: may edit files), `plan` (read-only planning), `bypassPermissions` (may run anything; only use if you understand the risk) |
-| `CLAUDE_BIN` | Path to `claude` if it isn't on your PATH |
-| `ANTHROPIC_API_KEY` | API key for `api` mode (or use `ant auth login` instead) |
-| `CLAUDE_MODEL` | Model for `api` mode (default `claude-opus-5-5`) |
-| `JARVIS_API_ALLOW_SHELL` | `true` lets the assistant run shell commands in `api` mode (Claude Code mode already can) |
 | `CALENDAR_FEEDS` | Calendars as `Name\|private iCal link`, separated by `;`. Treat the links like passwords |
-| `YOUTUBE_CHANNELS`, `YOUTUBE_API_KEY` | Channels to show; the free key gives live numbers every 2 minutes |
+| `YOUTUBE_CHANNELS`, `YOUTUBE_API_KEY` | Channels to show; the free key gives exact, up-to-the-minute numbers |
 | `CANVAS_BASE_URL`, `CANVAS_TOKEN` | Canvas LMS connection (see below) |
 
 Never commit or share your `.env`; it holds your tokens. `.gitignore` already excludes it.
-
-### About Claude Code mode
-
-In Claude Code mode each message runs `claude -p` in the folder your Terminal panel is in, and conversations continue across messages (the session id is remembered; press **New** to start fresh). Since it's non-interactive, Claude Code can't pop up permission prompts. Anything not allowed by `CLAUDE_PERMISSION_MODE` gets declined and Claude will tell you. Uses your normal Claude Code login and plan.
-
-> If Claude Code ever warns that your `/login` is expiring, run `/login` in a `claude` session before continuing, so it doesn't silently switch to a different (API-billed) sign-in.
 
 ## 4. Connect Canvas
 
@@ -94,7 +81,7 @@ In Claude Code mode each message runs `claude -p` in the folder your Terminal pa
 ## Project layout
 
 ```
-server/            local server: files, shell, system, claude, brain (notes + cards), integrations/
+server/            local server: files, shell, system, brain (notes + cards), integrations/
 public/js/         galaxy.js (3D map), stars.js (the list), windows.js (pop-ups), larp.js (decorative graphs)
 public/js/panels/  one file per star
 vault/             your notes      data/  watchlist, weather city
@@ -102,14 +89,12 @@ vault/             your notes      data/  watchlist, weather city
 
 ## Safety notes
 
-This app is deliberately powerful: the terminal runs real commands as you, and Claude Code can edit files. It is only reachable from your own Mac and only with the token link. Don't change it to listen on other addresses, and don't share the token link.
+This app is deliberately powerful: the terminal runs real commands as you. It is only reachable from your own Mac and only with the token link. Don't change it to listen on other addresses, and don't share the token link.
 
 ## Troubleshooting
 
 - **"ACCESS DENIED" on the page**: open the full link with `?token=...` from the terminal. The token changes each launch (set `JARVIS_TOKEN` in `.env` to keep one fixed, e.g. for a bookmark).
-- **Assistant says Claude Code wasn't found**: run `which claude`; put that path in `CLAUDE_BIN`, or use `CLAUDE_MODE=api`.
 - **Port already in use**: change `PORT` in `.env`.
-- **Mic doesn't work**: use Chrome or Safari and allow microphone access for `127.0.0.1`.
 
 ---
 
